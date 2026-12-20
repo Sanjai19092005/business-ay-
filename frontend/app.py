@@ -15,29 +15,105 @@ st.set_page_config(page_title="BI Analyst", page_icon="📊", layout="wide",
 # ---------------------------------------------------------------- theme
 st.markdown("""
 <style>
-  .stApp { background: #F6F7FB; }
+  /* ---- App-wide background: soft mesh gradient ---- */
+  .stApp {
+      background:
+        radial-gradient(1200px 600px at 85% -10%, rgba(124,92,255,.14), transparent 60%),
+        radial-gradient(900px 500px at -10% 110%, rgba(76,139,245,.12), transparent 55%),
+        linear-gradient(160deg, #F4F6FC 0%, #EEF1F8 45%, #F8F5FF 100%);
+      background-attachment: fixed;
+  }
+  /* subtle top accent bar */
+  .stApp::before {
+      content:""; position:fixed; top:0; left:0; right:0; height:4px;
+      background: linear-gradient(90deg,#7C5CFF,#4C8BF5,#00B894,#F79009);
+      z-index: 9999;
+  }
+  /* ---- Sidebar: deep gradient panel ---- */
   section[data-testid="stSidebar"] {
-      background: linear-gradient(180deg, #101828 0%, #1D2939 100%);
+      background: linear-gradient(195deg, #0B1220 0%, #141B2D 55%, #1B1440 100%);
+      border-right: 1px solid rgba(255,255,255,.06);
   }
   section[data-testid="stSidebar"] * { color: #E4E7EC !important; }
-  .brand { font-size: 1.35rem; font-weight: 800; color: #7C5CFF;
-           letter-spacing: -0.5px; padding: 0.4rem 0 0.8rem 0; }
-  .kpi-card {
-      background: #fff; border: 1px solid #E5E7EB; border-radius: 14px;
-      padding: 1rem 1.2rem; box-shadow: 0 1px 3px rgba(16,24,40,.06);
+  section[data-testid="stSidebar"] .stRadio > div { gap: 2px; }
+  section[data-testid="stSidebar"] label {
+      padding: 8px 12px !important; border-radius: 10px;
+      transition: background .15s ease;
   }
-  .kpi-label { font-size: .78rem; color: #667085; text-transform: uppercase;
-               letter-spacing: .5px; }
-  .kpi-value { font-size: 1.5rem; font-weight: 800; color: #101828; }
-  .chat-user { background:#4C8BF5; color:#fff; border-radius:14px 14px 4px 14px;
-               padding:.6rem .9rem; margin:.4rem 0 .4rem 20%; max-width:80%; }
-  .chat-bot { background:#fff; border:1px solid #E5E7EB; border-radius:14px 14px 14px 4px;
-              padding:.7rem .9rem; margin:.4rem 20% .4rem 0; max-width:80%;
-              box-shadow:0 1px 2px rgba(16,24,40,.05); }
+  section[data-testid="stSidebar"] label:hover { background: rgba(124,92,255,.18) !important; }
+  section[data-testid="stSidebar"] label[data-checked="true"],
+  section[data-testid="stSidebar"] label[aria-checked="true"] {
+      background: linear-gradient(90deg, rgba(124,92,255,.35), rgba(76,139,245,.25)) !important;
+      box-shadow: inset 3px 0 0 #7C5CFF;
+  }
+  .brand {
+      font-size: 1.4rem; font-weight: 800; letter-spacing: -.5px;
+      background: linear-gradient(90deg,#A78BFA,#60A5FA,#34D399);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      padding: 0.4rem 0 0.9rem 0;
+  }
+  /* ---- Cards ---- */
+  .kpi-card {
+      background: rgba(255,255,255,.92);
+      border: 1px solid rgba(229,231,235,.9);
+      border-radius: 16px;
+      padding: 1.1rem 1.3rem;
+      box-shadow: 0 4px 18px rgba(16,24,40,.07);
+      backdrop-filter: blur(6px);
+      transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .kpi-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(16,24,40,.12); }
+  .kpi-label { font-size: .74rem; color: #667085; text-transform: uppercase;
+               letter-spacing: .8px; font-weight: 600; }
+  .kpi-value { font-size: 1.55rem; font-weight: 800; color: #101828;
+               background: linear-gradient(90deg,#4C8BF5,#7C5CFF);
+               -webkit-background-clip: text; background-clip: text; color: transparent; }
+  /* ---- Chat bubbles ---- */
+  .chat-user {
+      background: linear-gradient(135deg,#4C8BF5,#7C5CFF); color:#fff;
+      border-radius:16px 16px 4px 16px; padding:.65rem .95rem;
+      margin:.45rem 0 .45rem 22%; max-width:78%;
+      box-shadow: 0 3px 10px rgba(76,139,245,.3);
+  }
+  .chat-bot {
+      background: rgba(255,255,255,.95); border:1px solid rgba(229,231,235,.9);
+      border-radius:16px 16px 16px 4px; padding:.75rem .95rem;
+      margin:.45rem 22% .45rem 0; max-width:78%;
+      box-shadow: 0 2px 8px rgba(16,24,40,.06);
+  }
   .sev-positive { color:#067647; font-weight:700; }
   .sev-negative, .sev-risk { color:#B42318; font-weight:700; }
   .sev-neutral { color:#475467; font-weight:700; }
-  h1, h2, h3 { color:#101828; letter-spacing:-.3px; }
+  /* ---- Headings & text ---- */
+  h1 { font-size: 1.9rem !important; font-weight: 800 !important;
+       background: linear-gradient(90deg,#101828,#4C8BF5);
+       -webkit-background-clip: text; background-clip: text; color: transparent !important; }
+  h2 { color:#101828 !important; font-weight: 700 !important; }
+  h3 { color:#344054 !important; }
+  .stMarkdown p, .stMarkdown li { color: #344054; }
+  /* ---- Inputs & buttons ---- */
+  .stTextInput input, .stSelectbox div[data-baseweb="select"] > div,
+  .stNumberInput input, .stTextArea textarea {
+      border-radius: 10px !important;
+  }
+  .stButton > button {
+      border-radius: 10px !important; font-weight: 600 !important;
+      transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .stButton > button:hover { transform: translateY(-1px); }
+  .stTabs [data-baseweb="tab"] { font-weight: 600; }
+  .stTabs [aria-selected="true"] { color: #4C8BF5 !important; }
+  /* ---- Metric boxes ---- */
+  div[data-testid="stMetric"] {
+      background: rgba(255,255,255,.85); border:1px solid #EAECF0;
+      border-radius: 14px; padding: .6rem .9rem;
+      box-shadow: 0 2px 8px rgba(16,24,40,.05);
+  }
+  /* ---- Dataframes ---- */
+  .stDataFrame { border-radius: 12px; overflow: hidden;
+                 box-shadow: 0 2px 10px rgba(16,24,40,.06); }
+  /* ---- Chat input ---- */
+  .stChatInput { border-radius: 14px; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -57,41 +133,47 @@ def require_auth():
 def render_login():
     st.markdown("<div class='brand'>📊 AI Business Intelligence Analyst</div>",
                 unsafe_allow_html=True)
-    tab_login, tab_reg = st.tabs(["Sign In", "Create Account"])
+    st.markdown("<p style='color:#667085;margin-top:-.5rem'>Upload data · Ask questions · Get insights & forecasts</p>",
+                unsafe_allow_html=True)
+    _, mid, _ = st.columns([1, 1.4, 1])
+    with mid:
+        st.markdown("<div class='kpi-card'>", unsafe_allow_html=True)
+        tab_login, tab_reg = st.tabs(["Sign In", "Create Account"])
 
-    with tab_login:
-        with st.form("login_form"):
-            email = st.text_input("Email")
-            password = st.text_input("Password", type="password")
-            if st.form_submit_button("Sign In", use_container_width=True):
-                try:
-                    tok = api.login(email.strip(), password)
-                    st.session_state["token"] = tok["access_token"]
-                    st.session_state["user"] = api.me(tok["access_token"])
-                    st.rerun()
-                except ApiError as e:
-                    st.error(f"Login failed: {e.detail}")
-                except requests.RequestException:
-                    st.error("Cannot reach backend. Is the API running on port 8000?")
+        with tab_login:
+            with st.form("login_form"):
+                email = st.text_input("Email")
+                password = st.text_input("Password", type="password")
+                if st.form_submit_button("Sign In", use_container_width=True):
+                    try:
+                        tok = api.login(email.strip(), password)
+                        st.session_state["token"] = tok["access_token"]
+                        st.session_state["user"] = api.me(tok["access_token"])
+                        st.rerun()
+                    except ApiError as e:
+                        st.error(f"Login failed: {e.detail}")
+                    except requests.RequestException:
+                        st.error("Cannot reach backend. Is the API running on port 8000?")
 
-    with tab_reg:
-        with st.form("register_form"):
-            name = st.text_input("Full name")
-            email = st.text_input("Email", key="reg_email")
-            pw = st.text_input("Password", type="password")
-            pw2 = st.text_input("Confirm password", type="password")
-            if st.form_submit_button("Create Account", use_container_width=True):
-                try:
-                    api.register(name.strip(), email.strip(), pw, pw2)
-                    tok = api.login(email.strip(), pw)
-                    st.session_state["token"] = tok["access_token"]
-                    st.session_state["user"] = api.me(tok["access_token"])
-                    st.success("Account created — welcome!")
-                    st.rerun()
-                except ApiError as e:
-                    st.error(f"Registration failed: {e.detail}")
-                except requests.RequestException:
-                    st.error("Cannot reach backend. Is the API running on port 8000?")
+        with tab_reg:
+            with st.form("register_form"):
+                name = st.text_input("Full name")
+                email = st.text_input("Email", key="reg_email")
+                pw = st.text_input("Password", type="password")
+                pw2 = st.text_input("Confirm password", type="password")
+                if st.form_submit_button("Create Account", use_container_width=True):
+                    try:
+                        api.register(name.strip(), email.strip(), pw, pw2)
+                        tok = api.login(email.strip(), pw)
+                        st.session_state["token"] = tok["access_token"]
+                        st.session_state["user"] = api.me(tok["access_token"])
+                        st.success("Account created — welcome!")
+                        st.rerun()
+                    except ApiError as e:
+                        st.error(f"Registration failed: {e.detail}")
+                    except requests.RequestException:
+                        st.error("Cannot reach backend. Is the API running on port 8000?")
+        st.markdown("</div>", unsafe_allow_html=True)
 
 
 def sidebar_nav():
@@ -184,27 +266,47 @@ def page_overview():
 
 def page_upload():
     st.header("📤 Upload Dataset")
-    st.caption("CSV or Excel (.xlsx/.xls), max 25 MB.")
-    up = st.file_uploader("Choose a file", type=["csv", "xlsx", "xls"],
-                          accept_multiple_files=False)
+    st.caption("CSV or Excel (.xlsx/.xls), max 25 MB. Select a file, then click **Upload**.")
+    up = st.file_uploader("Choose a file",
+                          accept_multiple_files=False,
+                          help="Drag & drop or browse. CSV and Excel files are supported.")
     if up is not None:
-        tmp = f"/tmp/{up.name}"
-        with open(tmp, "wb") as f:
-            f.write(up.getbuffer())
+        size_mb = len(up.getvalue()) / (1024 * 1024)
+        st.info(f"Selected: **{up.name}** — {size_mb:.2f} MB")
+        if st.button("⬆ Upload file", type="primary"):
+            safe_name = "".join(c if c.isalnum() or c in "._- " else "_" for c in up.name)
+            tmp = f"/tmp/bi_upload_{safe_name}"
+            try:
+                with open(tmp, "wb") as f:
+                    f.write(up.getvalue())
+                with st.spinner("Uploading and profiling dataset…"):
+                    ds = api.upload_dataset(st.session_state["token"], tmp, up.name)
+                st.success(f"Uploaded **{ds['dataset_name']}** — "
+                           f"{ds['metadata'].get('cleaned_rows', '?')} rows")
+                meta = ds.get("metadata", {}).get("profile", {})
+                st.json({"rows": meta.get("n_rows"), "cols": meta.get("n_cols"),
+                         "missing": meta.get("n_missing"),
+                         "duplicates": meta.get("n_duplicates"),
+                         "roles": meta.get("roles")})
+                st.balloons()
+            except ApiError as e:
+                st.error(f"Upload failed: {e.detail}")
+            except requests.RequestException as e:
+                st.error(f"Cannot reach backend API: {e}")
+            except Exception as e:  # noqa: BLE001
+                st.error(f"Unexpected error: {e}")
+    st.divider()
+    st.subheader("Quick test")
+    st.caption("Don't have a file handy? Upload the bundled sample dataset.")
+    sample_path = os.path.join(os.path.dirname(__file__), "..", "sample_data", "sales_sample.csv")
+    if os.path.exists(sample_path) and st.button("📊 Upload sample dataset (1,200 sales rows)"):
         try:
-            with st.spinner("Uploading and profiling…"):
-                ds = api.upload_dataset(st.session_state["token"], tmp, up.name)
-            st.success(f"Uploaded **{ds['dataset_name']}** — "
-                       f"{ds['metadata'].get('cleaned_rows', '?')} rows")
-            meta = ds.get("metadata", {}).get("profile", {})
-            st.json({"rows": meta.get("n_rows"), "cols": meta.get("n_cols"),
-                     "missing": meta.get("n_missing"),
-                     "duplicates": meta.get("n_duplicates"),
-                     "roles": meta.get("roles")})
-        except ApiError as e:
-            st.error(f"Upload failed: {e.detail}")
-        except requests.RequestException:
-            st.error("Backend unreachable.")
+            with st.spinner("Uploading sample dataset…"):
+                ds = api.upload_dataset(st.session_state["token"], sample_path, "sales_sample.csv")
+            st.success(f"Uploaded **{ds['dataset_name']}**")
+            st.rerun()
+        except (ApiError, requests.RequestException) as e:
+            st.error(getattr(e, "detail", str(e)))
     st.divider()
     st.subheader("Your datasets")
     try:
